@@ -1,0 +1,14 @@
+# DRG-PaySwitch 配置文件
+drg_weight_file: data/drg_weights_sample.csv
+price_catalog_file: data/price_catalog_sample.csv
+drg_rate: 12000
+cmi_factor: 1.0
+llm_api_key: ""
+llm_model: claude-sonnet-4-20250514
+llm_base_url: https://api.anthropic.com
+llm_temperature: 0.7
+llm_max_tokens: 1024
+api_host: 0.0.0.0
+api_port: 8000
+streamlit_port: 8501
+log_level: INFO

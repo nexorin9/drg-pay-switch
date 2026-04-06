@@ -1,0 +1,54 @@
+# DRG-PaySwitch docker-compose.yml
+# 一键启动 FastAPI + Streamlit 服务
+
+services:
+  # FastAPI 后端服务
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drg-pay-switch-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-your_api_key_here}
+      - DRG_RATE=${DRG_RATE:-12000}
+      - CONFIG_PATH=/app/config.yaml
+      - LOG_LEVEL=INFO
+    volumes:
+      # 挂载配置文件
+      - ./config.yaml:/app/config.yaml:ro
+      # 挂载数据目录（包含CSV文件）
+      - ./data:/app/data:ro
+      # 挂载日志目录
+      - ./logs:/app/logs
+    networks:
+      - drg-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Streamlit Web UI 服务
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drg-pay-switch-web
+    ports:
+      - "8501:8501"
+    command: streamlit run web_app/main.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      - API_BASE_URL=http://api:8000
+    depends_on:
+      - api
+    networks:
+      - drg-network
+    restart: unless-stopped
+
+networks:
+  drg-network:
+    driver: bridge
